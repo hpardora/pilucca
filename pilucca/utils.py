@@ -111,7 +111,7 @@ def hook_response(response: Response) :
         f"{'=' * 60}"
     )
 
-    logger.info(log_msg)
+    logger.debug(log_msg)
 
 def send_telegram_notification(message: str, mode:str = 'HTML'):
     token = settings.TELEGRAM_TOKEN
