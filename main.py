@@ -47,16 +47,23 @@ if __name__ == '__main__':
             not_working_days = 0
 
             for pos, day in data.root.items() :  # DayEntry
-                if day.fullDay.name == "day not entered":
+                slots = [day.fullDay] if day.fullDay else [s for s in (day.am, day.pm) if s]
+                if not slots:
                     not_entered_days += 1
-                elif day.fullDay.name == "day not worked":
-                    not_working_days += 1
-                elif day.fullDay.name == "Teleworking":
-                    total_teleworking += 1
-                elif day.fullDay.name == "Absence":
-                    absences.append(day.date)
-                elif day.fullDay.name.endswith("Office"):
-                    total_office += 1
+                    continue
+
+                for slot in slots:
+                    if slot.name == "day not entered":
+                        not_entered_days += 1
+                    elif slot.name == "day not worked":
+                        not_working_days += 1
+                    elif slot.name == "Teleworking":
+                        total_teleworking += 1
+                    elif slot.name == "Absence":
+                        if day.date not in absences:
+                            absences.append(day.date)
+                    elif slot.name.endswith("Office"):
+                        total_office += 1
 
             if not_entered_days == 0:
                 continue

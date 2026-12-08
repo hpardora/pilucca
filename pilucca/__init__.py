@@ -47,7 +47,8 @@ class ILuccaClient:
             http2=True,
             verify=False,
             follow_redirects=True,
-            event_hooks=client_hooks
+            event_hooks=client_hooks,
+            timeout=90
         )
 
     def hook_har_entry(self, response: Response):

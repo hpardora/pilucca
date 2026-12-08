@@ -95,6 +95,9 @@ class FullDayContainer(BaseModel):
 
 class DayEntry(BaseModel):
     fullDay: Optional[FullDayContainer] = None
+    # Half-day entries ("type": "Splitted") come as am/pm instead of fullDay
+    am: Optional[FullDayContainer] = None
+    pm: Optional[FullDayContainer] = None
     date: date
     type: str
 

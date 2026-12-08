@@ -35,9 +35,9 @@ class Settings:
         self.ILUCCA_PASSWORD: str = os.getenv('ILUCCA_PASSWORD', 'placeholder')
 
         # Telegram
-        self.TELEGRAM_ENABLED = env_to_bool('TELEGRAM_ENABLED', False)
-        self.TELEGRAM_TOKEN = os.getenv("TELEGRAM_TOKEN")
-        self.TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID")
+        self.TELEGRAM_ENABLED: bool = env_to_bool('TELEGRAM_ENABLED', False)
+        self.TELEGRAM_TOKEN: str = os.getenv("TELEGRAM_TOKEN", "")
+        self.TELEGRAM_CHAT_ID: str = os.getenv("TELEGRAM_CHAT_ID", "")
 
         # Configure logging
         logging_config = {
