@@ -118,3 +118,4 @@ class UpdatedResult(BaseModel):
     success: bool
     start_date: date
     end_date: date
+    reasons: List[str] = []

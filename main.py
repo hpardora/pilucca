@@ -1,3 +1,5 @@
+import sys
+
 from pilucca.conf import settings
 
 from pilucca import ILuccaClient
@@ -77,11 +79,16 @@ if __name__ == '__main__':
                 )
             else:
                 res = pl.office_work_location_from_week_template(start)
+                reasons = [rule.get('description', str(rule)) for rule in res.exceededRules
+                           if isinstance(rule, dict) and rule.get('isExceeded')]
                 updated = UpdatedResult(
                     success=res.saved,
                     start_date=start,
                     end_date=end,
+                    reasons=reasons if res.saved or reasons else ['not saved, no reason given'],
                 )
+                if not res.saved:
+                    logger.warning(f'Week {start} to {end} NOT saved: {updated.reasons}')
                 logger.info(f'\t✅Saved default: {res.saved}. warnings: {res.warnings}, overbookings: {res.overbookings}, exceeded_rules: {res.exceededRules}')
 
             updates.append(updated)
@@ -93,7 +100,9 @@ if __name__ == '__main__':
             # 1. Generate the date list as a string
             # Assumes 'modified_days' is a list of strings like ["2026-02-09", "2026-02-10"]
             dates_list_html = "".join(
-                [f"  • 📅 <code>{update.start_date}</code> to <code>{update.end_date}</code>\n" for update in updates])
+                [f"  • 📅 <code>{update.start_date}</code> to <code>{update.end_date}</code>"
+                 + ("" if update.success else f" ❌ not saved: {'; '.join(update.reasons)}")
+                 + "\n" for update in updates])
 
 
             # 2. Construct the HTML Message
@@ -120,6 +129,10 @@ if __name__ == '__main__':
 
 
             send_telegram_notification(message=message, mode='HTML')
+
+        if any(not update.success for update in updates):
+            # Non-zero exit so the cron wrapper logs FAILED and Grafana alerts
+            sys.exit(1)
 
     finally:
         pl.write_har_file()
