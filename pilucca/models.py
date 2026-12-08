@@ -1,7 +1,7 @@
 from datetime import datetime, date
 
 from pydantic import BaseModel, RootModel, Field, EmailStr
-from typing import List, Optional, Dict
+from typing import Any, List, Optional, Dict
 
 class AuthToken(BaseModel):
     access_token: str
@@ -109,9 +109,10 @@ class WorkLocationTimeline(RootModel):
 class WorkLocationFromTemplate(BaseModel):
     saved: bool
     isApprovalRequired: bool
-    warnings: Optional[List[str]] = []
-    exceededRules: Optional[List[str]] = []
-    overbookings: Optional[List[str]] = []
+    # iLucca returns objects here (work location, rule description...), not strings
+    warnings: Optional[List[Any]] = []
+    exceededRules: Optional[List[Any]] = []
+    overbookings: Optional[List[Any]] = []
 
 class UpdatedResult(BaseModel):
     success: bool
